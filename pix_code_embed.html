@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pix Code — Copyable / Downloadable</title>
+  <style>
+    body{font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; padding:24px; background:#f6f8fa; color:#111}
+    .card{max-width:760px;margin:24px auto;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,0.08);padding:20px}
+    h1{font-size:16px;margin:0 0 12px}
+    p.small{color:#555;margin:0 0 18px}
+    pre.code{white-space:pre-wrap;word-break:break-word;padding:18px;border-radius:8px;background:#0f172a;color:#e6eef8;font-family:SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;font-size:13px;line-height:1.4}
+    .controls{display:flex;gap:8px;margin-top:12px}
+    button{border:0;padding:10px 12px;border-radius:8px;background:#0ea5a4;color:white;cursor:pointer;font-weight:600}
+    button.secondary{background:#64748b}
+    .notice{margin-top:12px;color:#334155;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Pix code (copyable)</h1>
+    <p class="small">Click <strong>Copy</strong> to copy the exact Pix string (no extra protocol). You can also download as PNG image if you need an image file.</p>
+
+    <pre id="pix" class="code">00020101021226880014br.gov.bcb.pix2566qrcode.microcashif.com.br/pix/ab5a729b-bdd6-441f-b6
+de-bc257781a58b5204000053039865802BR5906PayElu6009SAO
+PAULO61080543400062070503***6304B1D0</pre>
+
+    <div class="controls">
+      <button id="copyBtn">Copy</button>
+      <button id="selectBtn" class="secondary">Select All</button>
+      <button id="downloadBtn" class="secondary">Download PNG</button>
+    </div>
+
+    <p class="notice">Note: The copied text is the raw Pix copy&paste code (exactly as shown). If you want a PDF or QR included, choose "QR/PDF" option in the chat.</p>
+  </div>
+
+  <script>
+    const pixEl = document.getElementById('pix');
+    const copyBtn = document.getElementById('copyBtn');
+    const selectBtn = document.getElementById('selectBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+
+    copyBtn.addEventListener('click', async ()=>{
+      const text = pixEl.innerText.replace(/\u00A0/g,' ');
+      try{
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(()=> copyBtn.textContent = 'Copy',1200);
+      }catch(e){
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); copyBtn.textContent='Copied!'; setTimeout(()=>copyBtn.textContent='Copy',1200);}catch(err){alert('Copy failed — select manually.')}
+        ta.remove();
+      }
+    });
+
+    selectBtn.addEventListener('click', ()=>{
+      const range = document.createRange();
+      range.selectNodeContents(pixEl);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    });
+
+    // Download PNG: render text to canvas and export
+    downloadBtn.addEventListener('click', ()=>{
+      const text = pixEl.innerText;
+      const lines = text.split(/\n/);
+      const lineHeight = 20;
+      const padding = 24;
+      const font = '14px monospace';
+      // measure width roughly
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      ctx.font = font;
+      let maxWidth = 0;
+      for(const l of lines){ maxWidth = Math.max(maxWidth, ctx.measureText(l).width); }
+      canvas.width = Math.ceil(maxWidth + padding*2);
+      canvas.height = Math.ceil(lines.length * lineHeight + padding*2);
+      // background
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0,0,canvas.width,canvas.height);
+      ctx.fillStyle = '#e6eef8';
+      ctx.font = font;
+      ctx.textBaseline = 'top';
+      let y = padding;
+      for(const l of lines){ ctx.fillText(l, padding, y); y += lineHeight; }
+
+      const dataUrl = canvas.toDataURL('image/png');
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = 'pix_code.png';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    });
+  </script>
+</body>
+</html>
