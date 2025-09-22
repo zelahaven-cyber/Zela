@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Pix Code — Copyable</title>
+  <style>
+    body{font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; padding:24px; background:#f6f8fa; color:#111}
+    .card{max-width:760px;margin:24px auto;background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,0.08);padding:20px}
+    h1{font-size:16px;margin:0 0 12px}
+    p.small{color:#555;margin:0 0 18px}
+    pre.code{white-space:pre-wrap;word-break:break-word;padding:18px;border-radius:8px;background:#0f172a;color:#e6eef8;font-family:SFMono-Regular,Menlo,Monaco,Consolas,'Courier New',monospace;font-size:13px;line-height:1.4;cursor:text}
+    button{border:0;padding:10px 12px;border-radius:8px;background:#0ea5a4;color:white;cursor:pointer;font-weight:600}
+    .notice{margin-top:12px;color:#334155;font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Pix code (click to copy)</h1>
+    <p class="small">Click the Pix code below to copy it directly to your clipboard.</p>
+
+    <pre id="pix" class="code">00020101021226880014br.gov.bcb.pix2566qrcode.microcashif.com.br/pix/743c6b85-aa14-4f56-a9a2-081739e5b2905204000053039865802BR5906PayElu6009SAO PAULO61080543400062070503***630499DF</pre>
+
+    <button id="copyBtn">Click to Copy</button>
+
+    <p class="notice">The copied text is the exact Pix copy&paste code (no extra protocol added).</p>
+  </div>
+
+  <script>
+    const pixEl = document.getElementById('pix');
+    const copyBtn = document.getElementById('copyBtn');
+
+    copyBtn.addEventListener('click', async ()=>{
+      const text = pixEl.innerText.replace(/\u00A0/g,' ');
+      try{
+        await navigator.clipboard.writeText(text);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(()=> copyBtn.textContent = 'Click to Copy',1200);
+      }catch(e){
+        const ta = document.createElement('textarea');
+        ta.value = text; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); copyBtn.textContent='Copied!'; setTimeout(()=>copyBtn.textContent='Click to Copy',1200);}catch(err){alert('Copy failed — select manually.')}
+        ta.remove();
+      }
+    });
+  </script>
+</body>
+</html>
